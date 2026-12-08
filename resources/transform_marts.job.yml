@@ -1,0 +1,56 @@
+resources:
+  jobs:
+    transform_marts:
+      name: transform_marts_${var.env}
+      description: >
+        dbt build of staging -> intermediate -> marts after bronze is updated,
+        then source freshness checks. Runs dbt Core (dbt-databricks) on the SQL
+        warehouse; the same project is developed and benchmarked with dbt Fusion.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+
+      # Fires when ingest_gharchive writes to bronze, at most once per hour (quota).
+      trigger:
+        pause_status: ${var.schedule_pause_status}
+        table_update:
+          table_names:
+            - ${var.catalog}.${var.env}_bronze.gh_events
+          min_time_between_triggers_seconds: 3600
+
+      tags:
+        project: oss-pulse
+        env: ${var.env}
+
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "3"
+            dependencies:
+              - dbt-databricks>=1.10,<2
+
+      tasks:
+        - task_key: dbt_build
+          environment_key: dbt
+          dbt_task:
+            project_directory: ${workspace.file_path}/dbt
+            source: WORKSPACE
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: ${var.env}_staging
+            # Databricks generates the profile; its target name is not dev/prod,
+            # so the environment prefix is passed explicitly.
+            commands:
+              - "dbt build --vars '{env: ${var.env}}'"
+
+        - task_key: validate
+          depends_on:
+            - task_key: dbt_build
+          environment_key: dbt
+          dbt_task:
+            project_directory: ${workspace.file_path}/dbt
+            source: WORKSPACE
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: ${var.env}_staging
+            commands:
+              - "dbt source freshness --vars '{env: ${var.env}}'"

@@ -19,6 +19,10 @@ variables:
   schedule_pause_status:
     description: PAUSED by default to stay inside Free Edition quotas (AGENTS.md §3).
     default: PAUSED
+  warehouse_id:
+    description: SQL warehouse running dbt.
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   dev:
