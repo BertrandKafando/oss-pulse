@@ -1,0 +1,42 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Spark local artifacts
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets — never commit (AGENTS.md §9)
+.databrickscfg
+.env
+dbt/profiles.yml
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/dbt_internal_packages/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Databricks bundle
+.databricks/
+
+# Tooling / editors
+.codebase-memory/
+.vscode/
+.idea/
+.DS_Store

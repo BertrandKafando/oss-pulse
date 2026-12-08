@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" width="1200" height="1010" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>OSS Pulse architecture</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#94A3B8"/>
+    </marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#5B4FCF"/>
+    </marker>
+    <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="1010" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="50" y="62" font-size="30" font-weight="700" fill="#0F172A">OSS Pulse — Lakehouse pipeline on Databricks</text>
+  <text x="50" y="94" font-size="17" fill="#64748B">From a Git push to tested, governed analytics on GitHub event data, in 8 steps</text>
+  <text x="1150" y="62" font-size="17" font-weight="600" fill="#0F172A" text-anchor="end">Bertrand Kafando</text>
+  <text x="1150" y="86" font-size="14" fill="#64748B" text-anchor="end">Data Engineer</text>
+
+  <!-- Left column: delivery -->
+  <g>
+    <rect x="50" y="140" width="220" height="90" rx="14" fill="#F5F3FF" stroke="#5B4FCF" stroke-width="2"/>
+    <circle cx="70" cy="160" r="13" fill="#5B4FCF"/><text x="70" y="165" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">2</text>
+    <text x="160" y="185" font-size="19" font-weight="700" fill="#1E1B4B" text-anchor="middle">GitHub</text>
+    <text x="160" y="209" font-size="14" fill="#5B4FCF" text-anchor="middle">Code, dbt, bundle</text>
+  </g>
+  <line x1="160" y1="230" x2="160" y2="276" stroke="#5B4FCF" stroke-width="2" marker-end="url(#ap)"/>
+  <g>
+    <rect x="50" y="280" width="220" height="90" rx="14" fill="#F5F3FF" stroke="#5B4FCF" stroke-width="2"/>
+    <circle cx="70" cy="300" r="13" fill="#5B4FCF"/><text x="70" y="305" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">3</text>
+    <text x="160" y="325" font-size="19" font-weight="700" fill="#1E1B4B" text-anchor="middle">GitHub Actions</text>
+    <text x="160" y="349" font-size="14" fill="#5B4FCF" text-anchor="middle">Lint, tests, slim CI</text>
+  </g>
+  <line x1="160" y1="370" x2="160" y2="416" stroke="#5B4FCF" stroke-width="2" marker-end="url(#ap)"/>
+  <g>
+    <rect x="50" y="420" width="220" height="90" rx="14" fill="#F5F3FF" stroke="#5B4FCF" stroke-width="2"/>
+    <circle cx="70" cy="440" r="13" fill="#5B4FCF"/><text x="70" y="445" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">4</text>
+    <text x="160" y="465" font-size="19" font-weight="700" fill="#1E1B4B" text-anchor="middle">Asset Bundles</text>
+    <text x="160" y="489" font-size="14" fill="#5B4FCF" text-anchor="middle">Deploy jobs: dev / prod</text>
+  </g>
+
+  <!-- Source -->
+  <g>
+    <rect x="50" y="600" width="220" height="90" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+    <circle cx="70" cy="620" r="13" fill="#0F766E"/><text x="70" y="625" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">5</text>
+    <text x="160" y="645" font-size="19" font-weight="700" fill="#134E4A" text-anchor="middle">GH Archive</text>
+    <text x="160" y="669" font-size="14" fill="#0F766E" text-anchor="middle">Hourly GitHub events</text>
+  </g>
+
+  <!-- Terraform -->
+  <g>
+    <rect x="930" y="140" width="220" height="90" rx="14" fill="#F5F3FF" stroke="#5B4FCF" stroke-width="2"/>
+    <circle cx="950" cy="160" r="13" fill="#5B4FCF"/><text x="950" y="165" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">1</text>
+    <text x="1040" y="185" font-size="19" font-weight="700" fill="#1E1B4B" text-anchor="middle">Terraform</text>
+    <text x="1040" y="209" font-size="14" fill="#5B4FCF" text-anchor="middle">Schemas, volumes, grants</text>
+  </g>
+
+  <!-- Databricks container -->
+  <rect x="320" y="270" width="830" height="520" rx="18" fill="#FAFAFF" stroke="#5B4FCF" stroke-width="2" stroke-dasharray="9 7"/>
+  <text x="350" y="304" font-size="20" font-weight="700" fill="#0F172A">Databricks</text>
+  <text x="463" y="304" font-size="14" fill="#64748B">Free Edition · serverless · Lakeflow Jobs</text>
+
+  <!-- Jobs -->
+  <g>
+    <rect x="350" y="325" width="340" height="90" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="370" cy="345" r="13" fill="#0F766E"/><text x="370" y="350" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">5</text>
+    <text x="520" y="362" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Job 1 · ingest_gharchive</text>
+    <text x="520" y="388" font-size="14" fill="#64748B" text-anchor="middle">Hourly · download + Auto Loader</text>
+  </g>
+  <g>
+    <rect x="780" y="325" width="340" height="90" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="800" cy="345" r="13" fill="#0F766E"/><text x="800" y="350" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">6</text>
+    <text x="950" y="362" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Job 2 · transform_marts</text>
+    <text x="950" y="388" font-size="14" fill="#64748B" text-anchor="middle">On bronze update · dbt Fusion</text>
+  </g>
+
+  <!-- Unity Catalog container -->
+  <rect x="340" y="450" width="790" height="320" rx="16" fill="#FFFFFF" stroke="#5B4FCF" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="365" y="688" font-size="18" font-weight="700" fill="#0F172A">Unity Catalog</text>
+  <text x="365" y="712" font-size="14" fill="#64748B">dev_* / prod_* schemas</text>
+  <text x="365" y="732" font-size="14" fill="#64748B">grants (RBAC)</text>
+
+  <!-- Layers -->
+  <g>
+    <rect x="360" y="510" width="165" height="120" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="442" y="548" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">Landing</text>
+    <text x="442" y="571" font-size="13" fill="#64748B" text-anchor="middle">UC Volume</text>
+    <rect x="387" y="590" width="110" height="26" rx="13" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="442" y="608" font-size="12" fill="#475569" text-anchor="middle">.json.gz files</text>
+  </g>
+  <g>
+    <rect x="550" y="510" width="165" height="120" rx="12" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.5"/>
+    <circle cx="568" cy="528" r="12" fill="#0F766E"/><text x="568" y="533" font-size="13" font-weight="700" fill="#FFF" text-anchor="middle">5</text>
+    <text x="632" y="548" font-size="18" font-weight="700" fill="#7C2D12" text-anchor="middle">Bronze</text>
+    <text x="632" y="571" font-size="13" fill="#9A3412" text-anchor="middle">Raw events (Delta)</text>
+    <rect x="582" y="590" width="100" height="26" rx="13" fill="#FFFFFF" stroke="#FDBA74"/>
+    <text x="632" y="608" font-size="12" fill="#9A3412" text-anchor="middle">Auto Loader</text>
+  </g>
+  <g>
+    <rect x="740" y="510" width="165" height="120" rx="12" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
+    <circle cx="758" cy="528" r="12" fill="#0F766E"/><text x="758" y="533" font-size="13" font-weight="700" fill="#FFF" text-anchor="middle">6</text>
+    <text x="822" y="548" font-size="18" font-weight="700" fill="#1E293B" text-anchor="middle">Silver</text>
+    <text x="822" y="571" font-size="13" fill="#475569" text-anchor="middle">Typed, deduplicated</text>
+    <rect x="767" y="590" width="110" height="26" rx="13" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="822" y="608" font-size="12" fill="#475569" text-anchor="middle">dbt staging/int</text>
+  </g>
+  <g>
+    <rect x="930" y="510" width="165" height="120" rx="12" fill="#FEFCE8" stroke="#A16207" stroke-width="1.5"/>
+    <circle cx="948" cy="528" r="12" fill="#0F766E"/><text x="948" y="533" font-size="13" font-weight="700" fill="#FFF" text-anchor="middle">6</text>
+    <text x="1012" y="548" font-size="18" font-weight="700" fill="#713F12" text-anchor="middle">Gold</text>
+    <text x="1012" y="571" font-size="13" fill="#854D0E" text-anchor="middle">Star schema, SCD2</text>
+    <rect x="962" y="590" width="100" height="26" rx="13" fill="#FFFFFF" stroke="#FDE68A"/>
+    <text x="1012" y="608" font-size="12" fill="#854D0E" text-anchor="middle">dbt marts</text>
+  </g>
+
+  <!-- Layer flow -->
+  <line x1="525" y1="570" x2="546" y2="570" stroke="#0F766E" stroke-width="2" marker-end="url(#at)"/>
+  <line x1="715" y1="570" x2="736" y2="570" stroke="#0F766E" stroke-width="2" marker-end="url(#at)"/>
+  <line x1="905" y1="570" x2="926" y2="570" stroke="#0F766E" stroke-width="2" marker-end="url(#at)"/>
+
+  <!-- Quality strip -->
+  <g>
+    <rect x="550" y="655" width="545" height="80" rx="12" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+    <circle cx="570" cy="675" r="12" fill="#0F766E"/><text x="570" y="680" font-size="13" font-weight="700" fill="#FFF" text-anchor="middle">7</text>
+    <text x="822" y="688" font-size="17" font-weight="700" fill="#14532D" text-anchor="middle">Data quality gates</text>
+    <text x="822" y="713" font-size="13" fill="#166534" text-anchor="middle">dbt tests · model contracts · unit tests · source freshness</text>
+  </g>
+
+  <!-- Jobs drive layers -->
+  <line x1="442" y1="415" x2="442" y2="506" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#a)"/>
+  <line x1="632" y1="415" x2="632" y2="506" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#a)"/>
+  <line x1="822" y1="415" x2="822" y2="506" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#a)"/>
+  <line x1="1012" y1="415" x2="1012" y2="506" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#a)"/>
+
+  <!-- Bundles deploy jobs -->
+  <path d="M270 465 H305 V370 H346" fill="none" stroke="#5B4FCF" stroke-width="2" marker-end="url(#ap)"/>
+  <!-- Source to landing -->
+  <path d="M270 645 H320 V580 H356" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#at)"/>
+  <!-- Terraform provisions UC -->
+  <path d="M1140 230 V460 H1134" fill="none" stroke="#5B4FCF" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" marker-end="url(#ap)"/>
+
+  <!-- Serve -->
+  <path d="M1095 600 H1112 V826" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#at)"/>
+  <path d="M1112 810 H750 V826" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#at)"/>
+  <g>
+    <rect x="640" y="830" width="220" height="80" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+    <circle cx="660" cy="850" r="13" fill="#0F766E"/><text x="660" y="855" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">8</text>
+    <text x="750" y="866" font-size="18" font-weight="700" fill="#134E4A" text-anchor="middle">AI/BI Dashboard</text>
+    <text x="750" y="889" font-size="13" fill="#0F766E" text-anchor="middle">OSS health metrics</text>
+  </g>
+  <g>
+    <rect x="900" y="830" width="220" height="80" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+    <circle cx="920" cy="850" r="13" fill="#0F766E"/><text x="920" y="855" font-size="14" font-weight="700" fill="#FFF" text-anchor="middle">8</text>
+    <text x="1010" y="866" font-size="18" font-weight="700" fill="#134E4A" text-anchor="middle">dbt docs</text>
+    <text x="1010" y="889" font-size="13" fill="#0F766E" text-anchor="middle">Lineage on GitHub Pages</text>
+  </g>
+
+  <!-- Legend -->
+  <rect x="50" y="940" width="1100" height="48" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g font-size="14" fill="#334155">
+    <circle cx="82" cy="964" r="11" fill="#5B4FCF"/><text x="82" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">1</text><text x="100" y="969">Provision</text>
+    <circle cx="217" cy="964" r="11" fill="#5B4FCF"/><text x="217" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">2</text><text x="235" y="969">Commit</text>
+    <circle cx="352" cy="964" r="11" fill="#5B4FCF"/><text x="352" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">3</text><text x="370" y="969">CI</text>
+    <circle cx="487" cy="964" r="11" fill="#5B4FCF"/><text x="487" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">4</text><text x="505" y="969">Deploy</text>
+    <circle cx="622" cy="964" r="11" fill="#0F766E"/><text x="622" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">5</text><text x="640" y="969">Ingest</text>
+    <circle cx="757" cy="964" r="11" fill="#0F766E"/><text x="757" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">6</text><text x="775" y="969">Transform</text>
+    <circle cx="892" cy="964" r="11" fill="#0F766E"/><text x="892" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">7</text><text x="910" y="969">Test</text>
+    <circle cx="1027" cy="964" r="11" fill="#0F766E"/><text x="1027" y="969" font-size="12" font-weight="700" fill="#FFF" text-anchor="middle">8</text><text x="1045" y="969">Serve</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1MTk5NTgyMy0xNjlhLTQ0ZTAtOGNlYi01NjYzOTk4ODhkNGYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAheOti6Gvj2iydAi/hzUSYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphZGIwMGY5MS01MTY3LTRiN2YtODI1OS0xNGMzYmNkYzljMDhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNovCMbT0XR2ZfukhE+gO8SKgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg/N08xMw519okNcFB6uth3u16qnfWnMhhdScX3UaQ9SykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHKOlVPs11/YfvwaMnvsv88AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAIEOdLAQm7copWWFSAwhoxUk5oa2tr4o1oL5tnnYX3HZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTOeZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjUxOTk1ODIzLTE2OWEtNDRlMC04Y2ViLTU2NjM5OTg4OGQ0Zi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmFiMDAwNzY2LWU0NDUtNGMxNi05YzNmLTRkYmIzYjExYjE3NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD83TzEzDnX2iQ1wUHq62He7Xqqd9acyGF1JxfdRpD1LKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggiT2OAQ9wO8g5c8LHUeas7wydWAn5IlQCCp8hMZMeQIyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggUBJhq3Db0ZYZA1HL/vZRIFt3Hu2fF9NHt+2Nz05Mwll0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDo2sPVpAdy+OWpYqk9AKM9lrbBR67FSCw1jcFF00Muc+Ch4t4GIDKHUvHh735tu00QloaAfzgi08UTpf7OmM6c=</c2pa:manifest></metadata></svg>
