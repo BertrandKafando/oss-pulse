@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+import gzip
+import io
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 import requests
+from urllib3.response import HTTPResponse
 
 from oss_pulse.ingestion import download
 from oss_pulse.ingestion.download import (
@@ -21,11 +23,31 @@ FILENAME = "2026-12-01-5.json.gz"
 
 
 class FakeResponse:
-    def __init__(self, status: int, body: bytes = b"", content_length: int | None = None) -> None:
+    """Response whose `raw` is a real urllib3 HTTPResponse, as with requests stream=True."""
+
+    def __init__(
+        self,
+        status: int,
+        body: bytes = b"",
+        content_length: int | None = None,
+        content_encoding: str | None = None,
+    ) -> None:
         self.status_code = status
-        self._body = body
         length = len(body) if content_length is None else content_length
         self.headers = {"Content-Length": str(length)} if status == 200 else {}
+        if content_encoding:
+            self.headers["Content-Encoding"] = content_encoding
+        self._body = body
+        self.reset()
+
+    def reset(self) -> FakeResponse:
+        self.raw = HTTPResponse(
+            body=io.BytesIO(self._body),
+            headers=self.headers,
+            status=self.status_code,
+            preload_content=False,
+        )
+        return self
 
     def __enter__(self) -> FakeResponse:
         return self
@@ -37,10 +59,6 @@ class FakeResponse:
         if self.status_code >= 400:
             raise requests.HTTPError(f"HTTP {self.status_code}")
 
-    def iter_content(self, chunk_size: int) -> Iterator[bytes]:
-        for i in range(0, len(self._body), 3):
-            yield self._body[i : i + 3]
-
 
 class FakeSession:
     def __init__(self, response: FakeResponse) -> None:
@@ -49,7 +67,7 @@ class FakeSession:
 
     def get(self, url: str, **_: Any) -> FakeResponse:
         self.urls.append(url)
-        return self.response
+        return self.response.reset()  # fresh stream per request
 
 
 def test_downloads_new_file(tmp_path: Path) -> None:
@@ -81,7 +99,8 @@ def test_truncated_download_fails_and_leaves_no_file(tmp_path: Path) -> None:
     session = FakeSession(FakeResponse(200, b"short", content_length=999))
     result = download_hour(HOUR, tmp_path, session)  # type: ignore[arg-type]
     assert result.status == "failed"
-    assert "truncated" in (result.error or "")
+    # urllib3 (IncompleteRead) or our size check, whichever detects it first
+    assert any(s in (result.error or "") for s in ("IncompleteRead", "truncated"))
     assert list(tmp_path.iterdir()) == []
 
 
@@ -132,3 +151,16 @@ def test_main_succeeds_with_explicit_window(
     argv += ["--start", "2026-12-01T22", "--end", "2026-12-02T01"]
     assert download.main(argv) == 0
     assert len(list(tmp_path.glob("*.json.gz"))) == 4
+
+
+def test_content_encoding_gzip_keeps_compressed_bytes(tmp_path: Path) -> None:
+    # A server/CDN adding Content-Encoding: gzip must not make us store decoded JSON.
+    compressed = gzip.compress(b'{"id": "1"}\n' * 50)
+    session = FakeSession(FakeResponse(200, compressed, content_encoding="gzip"))
+    result = download_hour(HOUR, tmp_path, session)  # type: ignore[arg-type]
+    assert result.status == "downloaded"
+    assert (tmp_path / FILENAME).read_bytes() == compressed
+
+
+def test_default_lookback_covers_a_day() -> None:
+    assert download.parse_args(["--env", "dev", "--catalog", "c"]).lookback_hours == 24

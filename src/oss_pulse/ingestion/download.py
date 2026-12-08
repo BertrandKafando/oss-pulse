@@ -4,7 +4,9 @@
 - Each file is written to `_<name>.partial`, size-checked, then renamed; Auto Loader
   only matches `*.json.gz`, so it never sees a partial file.
 - A 404 means GH Archive has not published that hour yet: logged, not an error.
-  The default window (`--lookback-hours`) re-checks recent hours on every run.
+  The default window (`--lookback-hours`, 24) re-checks the last day on every run,
+  so hours missed by a failed or paused run are caught up (existing files cost only
+  an existence check). Older gaps: run once with --start/--end.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from typing import Literal
 
 import requests
 from requests.adapters import HTTPAdapter
+from urllib3.exceptions import HTTPError as Urllib3HTTPError
 from urllib3.util.retry import Retry
 
 from oss_pulse.utils.config import add_settings_args, settings_from_args
@@ -31,6 +34,7 @@ log = get_logger(__name__)
 Status = Literal["downloaded", "skipped", "missing", "failed"]
 CHUNK_SIZE = 1024 * 1024
 HTTP_TIMEOUT_SECONDS = 120
+DEFAULT_LOOKBACK_HOURS = 24
 
 
 @dataclass(frozen=True)
@@ -80,14 +84,17 @@ def download_hour(hour: datetime, dest_dir: Path, session: requests.Session) -> 
             expected = resp.headers.get("Content-Length")
             written = 0
             with partial.open("wb") as fh:
-                for chunk in resp.iter_content(chunk_size=CHUNK_SIZE):
+                # Read the raw stream: iter_content() would decode a Content-Encoding
+                # (gzip) and store JSON under a .json.gz name / break the size check.
+                while chunk := resp.raw.read(CHUNK_SIZE, decode_content=False):
                     fh.write(chunk)
                     written += len(chunk)
         if expected is not None and int(expected) != written:
             raise OSError(f"truncated download: {written} of {expected} bytes")
         os.replace(partial, target)
         return DownloadResult(hour, "downloaded", bytes_written=written)
-    except (requests.RequestException, OSError) as exc:
+    # raw.read() raises urllib3 errors (e.g. ProtocolError on a cut connection) directly.
+    except (requests.RequestException, Urllib3HTTPError, OSError) as exc:
         partial.unlink(missing_ok=True)
         return DownloadResult(hour, "failed", error=str(exc))
 
@@ -109,7 +116,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     add_settings_args(parser)
     parser.add_argument("--start", type=parse_hour, help="first hour, ISO e.g. 2026-12-01T05")
     parser.add_argument("--end", type=parse_hour, help="last hour (inclusive)")
-    parser.add_argument("--lookback-hours", type=int, default=3)
+    parser.add_argument("--lookback-hours", type=int, default=DEFAULT_LOOKBACK_HOURS)
     parser.add_argument(
         "--dest-dir", type=Path, help="override the volume path (e.g. local staging in CI)"
     )

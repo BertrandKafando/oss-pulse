@@ -57,12 +57,19 @@ resource "databricks_volume" "checkpoints" {
 
 # Deployers (e.g. the GitHub Actions service principal for prod) own their env only.
 # databricks_grant is non-authoritative: it never revokes other principals' grants.
-resource "databricks_grant" "deployer_catalog" {
-  for_each = toset(values(var.deployers))
+# One USE_CATALOG grant per principal (deployers and marts readers): two grant
+# resources on the same catalog/principal pair would overwrite each other.
+resource "databricks_grant" "catalog_usage" {
+  for_each = setunion(toset(values(var.deployers)), var.marts_readers)
 
   catalog    = var.catalog
   principal  = each.value
   privileges = ["USE_CATALOG"]
+}
+
+moved {
+  from = databricks_grant.deployer_catalog
+  to   = databricks_grant.catalog_usage
 }
 
 resource "databricks_grant" "deployer_schema" {
