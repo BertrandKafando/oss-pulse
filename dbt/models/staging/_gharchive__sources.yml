@@ -14,3 +14,9 @@ sources:
           - name: event_id
             data_tests:
               - not_null
+          - name: repo_id
+            description: Null for rare events with an empty repo object; excluded in staging.
+            data_tests:
+              - not_null:
+                  config:
+                    severity: warn

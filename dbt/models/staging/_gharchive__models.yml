@@ -41,3 +41,20 @@ models:
           - not_null
       - name: ingested_at
         description: When the event was loaded into bronze.
+
+unit_tests:
+  - name: test_stg_gharchive__events_drops_events_without_ids
+    description: Events without event_id or repo_id are excluded; duplicates keep the first load.
+    model: stg_gharchive__events
+    given:
+      - input: source('gharchive', 'gh_events')
+        rows:
+          - {event_id: "1", event_type: ForkEvent, actor_login: alice, repo_id: 10, ingested_at: "2026-12-08 10:00:00"}
+          - {event_id: "1", event_type: ForkEvent, actor_login: alice, repo_id: 10, ingested_at: "2026-12-08 11:00:00"}
+          - {event_id: "2", event_type: ForkEvent, actor_login: bob, repo_id: null, ingested_at: "2026-12-08 10:00:00"}
+          - {event_id: null, event_type: WatchEvent, actor_login: carol, repo_id: 11, ingested_at: "2026-12-08 10:00:00"}
+          - {event_id: "3", event_type: WatchEvent, actor_login: "dependabot[bot]", repo_id: 12, ingested_at: "2026-12-08 10:00:00"}
+    expect:
+      rows:
+        - {event_id: "1", repo_id: 10, is_bot_actor: false, ingested_at: "2026-12-08 10:00:00"}
+        - {event_id: "3", repo_id: 12, is_bot_actor: true, ingested_at: "2026-12-08 10:00:00"}
