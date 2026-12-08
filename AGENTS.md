@@ -49,7 +49,7 @@ GH Archive (hourly .json.gz)
        task download  → UC volume  /Volumes/<catalog>/<env>_landing/gharchive/
        task load      → Auto Loader → <env>_bronze.gh_events (Delta)
   └─ Job 2 `transform_marts` (trigger: table update on <env>_bronze.gh_events)
-       task dbt_build → dbt Fusion on SQL warehouse
+       task dbt_build → dbt Core (dbt-databricks, `dbt_task`) on SQL warehouse
                         <env>_staging → <env>_intermediate → <env>_marts
        task validate  → post-build checks (row counts, freshness)
   └─ Gold marts → AI/BI dashboard; dbt docs published to GitHub Pages
@@ -114,6 +114,13 @@ dbt
   lookback window** on `created_at` to capture late-arriving events.
 - `dim_repo` history comes from a snapshot (SCD2, `check` strategy).
 - Lint SQL with `sqlfluff` (dialect `databricks`).
+- Two engines run the same project: **dbt Fusion** locally (fast parse/compile)
+  and **dbt Core** (`dbt-databricks`) in the `transform_marts` job. Keep the
+  project compatible with both: e.g. no macro calls in source YAML (Core cannot
+  render them), use `var('env')` instead. Before merging dbt changes, run
+  `dbt build` with Fusion and at least `dbt parse` with Core.
+- The job's generated profile has a target name that is not dev/prod, so
+  commands pass `--vars '{env: <env>}'`; `generate_schema_name` relies on it.
 
 ## 7. Testing strategy (testing pyramid)
 
@@ -193,11 +200,11 @@ leave the placeholder `[X]`.
 - [x] Week 1 — Repo skeleton, bundle with dev/prod, Terraform schemas/volume,
       ingestion job (download + Auto Loader) running on dev (manual trigger;
       schedule kept paused for quota), tag-based prod deploy workflow.
-- [ ] Week 2 — dbt staging, intermediate, marts, `dim_repo` snapshot.
+- [x] Week 2 — dbt staging, intermediate, marts, `dim_repo` snapshot.
   - [x] staging, intermediate, `snap_repo`/`dim_repo`, `dim_actor`,
         `fct_pull_requests`, `fct_repo_daily_activity` (built and tested on dev)
   - [x] contributor retention mart (weekly) + dbt unit test
-  - [ ] `transform_marts` job (decide how to run dbt Fusion from Databricks)
+  - [x] `transform_marts` job: Databricks `dbt_task` (dbt Core) + freshness check
 - [ ] Week 3 — Unit/data/integration tests, contracts, CI and CD workflows.
 - [ ] Week 4 — Benchmarks, AI/BI dashboard, dbt docs on Pages, README final.
 
