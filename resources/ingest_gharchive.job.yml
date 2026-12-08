@@ -1,0 +1,42 @@
+resources:
+  jobs:
+    ingest_gharchive:
+      name: ingest_gharchive_${var.env}
+      description: Download hourly GH Archive files to the landing volume, then Auto Loader into bronze.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+
+      schedule:
+        quartz_cron_expression: "0 20 * * * ?"   # hourly at :20 UTC, never more often (quota)
+        timezone_id: UTC
+        pause_status: ${var.schedule_pause_status}
+
+      tags:
+        project: oss-pulse
+        env: ${var.env}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "3"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: download
+          environment_key: default
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: oss_pulse
+            entry_point: oss-pulse-download
+            parameters: ["--env", "${var.env}", "--catalog", "${var.catalog}"]
+
+        - task_key: load
+          depends_on:
+            - task_key: download
+          environment_key: default
+          python_wheel_task:
+            package_name: oss_pulse
+            entry_point: oss-pulse-load-bronze
+            parameters: ["--env", "${var.env}", "--catalog", "${var.catalog}"]

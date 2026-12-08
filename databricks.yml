@@ -1,0 +1,38 @@
+bundle:
+  name: oss_pulse
+
+include:
+  - resources/*.yml
+
+artifacts:
+  oss_pulse_wheel:
+    type: whl
+    build: uv build --wheel
+    path: .
+
+variables:
+  env:
+    description: Schema prefix (dev | prod). Environments share one catalog.
+  catalog:
+    description: Unity Catalog catalog holding every environment.
+    default: workspace
+  schedule_pause_status:
+    description: PAUSED by default to stay inside Free Edition quotas (AGENTS.md §3).
+    default: PAUSED
+
+targets:
+  dev:
+    mode: development          # prefixes job names with [dev <user>] and pauses schedules
+    default: true
+    workspace:
+      host: https://dbc-ff8d8e86-0676.cloud.databricks.com
+    variables:
+      env: dev
+
+  prod:
+    mode: production           # deployed by GitHub Actions only (AGENTS.md §8)
+    workspace:
+      host: https://dbc-ff8d8e86-0676.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      env: prod
