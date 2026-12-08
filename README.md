@@ -21,6 +21,33 @@ GH Archive (hourly .json.gz)
 
 Environments are isolated by schema prefix (`dev_*` / `prod_*`) inside one catalog.
 
+## Data model
+
+| Layer | Model | Grain | Notes |
+|---|---|---|---|
+| staging | `stg_gharchive__events` | event | Deduped on `event_id`, bot flag, raw JSON `payload` |
+| intermediate | `int_pull_request_events` | PR event | Incremental merge, 3 h lookback |
+| intermediate | `int_pull_request_reviews` | submitted review | Incremental merge, 3 h lookback |
+| intermediate | `int_contributions` | contribution | PR opened, review, issue opened, comment |
+| intermediate | `snap_repo` | repo version | SCD2 snapshot (check on name, org) |
+| marts | `dim_repo` | repo version | SCD2, `is_current`, surrogate `repo_sk` |
+| marts | `dim_actor` | user / bot | Latest login, `is_bot` |
+| marts | `fct_pull_requests` | pull request | Accumulating snapshot: opened → first review → approval → merged/closed |
+| marts | `fct_repo_daily_activity` | repo × UTC day | Stars, forks, PR/issue flow, active human contributors |
+
+Marts have enforced contracts. Facts use the durable key `repo_id`; join
+`dim_repo` on `is_current` for current names.
+
+**What GH Archive data allows (measured on the dev sample):**
+- `PushEvent`, `CreateEvent` and `DeleteEvent` are absent, so commits are not
+  counted: contributors are measured through PRs, reviews, issues and comments.
+- Pull request payloads only carry `id`, `number`, `base`, `head`. Lifecycle
+  timestamps come from event times of the `opened`, `merged`, `closed` and
+  `reopened` actions, so durations are computed only for PRs whose `opened`
+  event is inside the history (`is_opened_in_history`).
+- About 30 % of events come from `[bot]` accounts; they are excluded from
+  contributor counts and review milestones.
+
 ## Repository layout
 
 | Path | Content |
