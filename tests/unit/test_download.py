@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 import requests
 
+from oss_pulse.ingestion import download
 from oss_pulse.ingestion.download import (
     default_window,
     download_hour,
@@ -113,3 +114,21 @@ def test_default_window_excludes_current_hour() -> None:
 def test_default_window_rejects_zero_lookback() -> None:
     with pytest.raises(ValueError):
         default_window(datetime(2026, 12, 1, 10, tzinfo=UTC), lookback_hours=0)
+
+
+def test_main_raises_when_a_download_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(download, "make_session", lambda: FakeSession(FakeResponse(500)))
+    argv = ["--env", "dev", "--catalog", "workspace", "--dest-dir", str(tmp_path)]
+    argv += ["--start", "2026-12-01T05", "--end", "2026-12-01T05"]
+    with pytest.raises(RuntimeError, match="1 download"):
+        download.main(argv)
+
+
+def test_main_succeeds_with_explicit_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(download, "make_session", lambda: FakeSession(FakeResponse(200, b"x")))
+    argv = ["--env", "dev", "--catalog", "workspace", "--dest-dir", str(tmp_path)]
+    argv += ["--start", "2026-12-01T22", "--end", "2026-12-02T01"]
+    assert download.main(argv) == 0
+    assert len(list(tmp_path.glob("*.json.gz"))) == 4

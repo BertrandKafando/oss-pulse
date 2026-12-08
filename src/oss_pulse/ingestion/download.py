@@ -133,7 +133,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     counts = {s: sum(r.status == s for r in results) for s in ("downloaded", "skipped", "missing")}
     failed = [r for r in results if r.status == "failed"]
     log.info("summary %s failed=%d", counts, len(failed))
-    return 1 if failed else 0
+    if failed:
+        # Raise (not return 1): python_wheel_task ignores the entry point's return value.
+        hours = ", ".join(gharchive_filename(r.hour) for r in failed)
+        raise RuntimeError(f"{len(failed)} download(s) failed: {hours}")
+    return 0
 
 
 if __name__ == "__main__":
