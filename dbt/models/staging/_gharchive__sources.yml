@@ -1,7 +1,7 @@
 sources:
   - name: gharchive
     description: Raw GH Archive events loaded by the `ingest_gharchive` job (Auto Loader).
-    schema: "{{ env_prefix() }}_bronze"
+    schema: "{{ var('env') }}_bronze"   # env validated by generate_schema_name
     tables:
       - name: gh_events
         description: One row per GitHub event (deduped on event_id). `payload` is raw JSON.
