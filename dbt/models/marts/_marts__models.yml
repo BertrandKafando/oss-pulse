@@ -1,0 +1,232 @@
+models:
+  - name: dim_repo
+    description: >
+      Repository dimension, SCD2 from snap_repo (check strategy on name and org).
+      One row per repository version; `is_current` marks the latest one.
+      Facts reference the durable key `repo_id`.
+    columns:
+      - name: repo_sk
+        data_type: string
+        description: Surrogate key of the version (dbt_scd_id).
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: repo_id
+        data_type: bigint
+        description: GitHub repository id (durable key).
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: repo_name
+        data_type: string
+        description: owner/name for this version.
+      - name: owner_login
+        data_type: string
+        description: Owner part of repo_name.
+      - name: org_id
+        data_type: bigint
+        description: Organization id, null for user-owned repositories.
+      - name: org_login
+        data_type: string
+        description: Organization login.
+      - name: valid_from
+        data_type: timestamp
+        description: Start of validity of this version.
+      - name: valid_to
+        data_type: timestamp
+        description: End of validity, null for the current version.
+      - name: is_current
+        data_type: boolean
+        description: True for the current version of the repository.
+
+  - name: dim_actor
+    description: GitHub users and bots seen in events, with their latest login.
+    columns:
+      - name: actor_id
+        data_type: bigint
+        description: GitHub user id (primary key).
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: actor_login
+        data_type: string
+        description: Latest known login.
+      - name: is_bot
+        data_type: boolean
+        description: True for GitHub App bots (login ends with [bot]).
+      - name: first_seen_at
+        data_type: timestamp
+        description: First event of the actor in the warehouse.
+      - name: last_seen_at
+        data_type: timestamp
+        description: Latest event of the actor in the warehouse.
+
+  - name: fct_pull_requests
+    description: >
+      Accumulating snapshot, one row per pull request. Milestones (opened, first
+      review, first approval, merged, closed) come from event timestamps because
+      GH Archive PR payloads no longer carry them. Durations are only computed
+      when the `opened` event is inside the warehouse history.
+    columns:
+      - name: pull_request_id
+        data_type: bigint
+        description: GitHub pull request id (primary key).
+        constraints: [{type: not_null}]
+        data_tests: [unique, not_null]
+      - name: repo_id
+        data_type: bigint
+        description: Repository of the PR.
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_repo')
+                field: repo_id
+      - name: pull_request_number
+        data_type: int
+        description: PR number in its repository.
+      - name: opened_by_actor_id
+        data_type: bigint
+        description: Author (actor of the opened event).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_actor')
+                field: actor_id
+      - name: opened_at
+        data_type: timestamp
+        description: Opened event timestamp; null if opened before the history starts.
+      - name: first_review_at
+        data_type: timestamp
+        description: First review by a human other than the author.
+      - name: first_approval_at
+        data_type: timestamp
+        description: First approving review by a human other than the author.
+      - name: merged_at
+        data_type: timestamp
+        description: Merged event timestamp.
+      - name: merged_by_actor_id
+        data_type: bigint
+        description: Actor of the merged event.
+      - name: closed_at
+        data_type: timestamp
+        description: Close timestamp for PRs closed without merge.
+      - name: state
+        data_type: string
+        description: open, merged or closed.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [open, merged, closed]
+      - name: reopened_count
+        data_type: int
+        description: Number of reopened events.
+      - name: review_count
+        data_type: int
+        description: Human reviews by someone other than the author.
+      - name: approval_count
+        data_type: int
+        description: Approving human reviews by someone other than the author.
+      - name: hours_to_first_review
+        data_type: double
+        description: Hours from opened to first review (null when opened is unknown).
+      - name: hours_to_merge
+        data_type: double
+        description: Hours from opened to merged (null when opened is unknown).
+      - name: is_opened_in_history
+        data_type: boolean
+        description: True when the opened event is in the warehouse; filter on it for durations.
+      - name: first_event_at
+        data_type: timestamp
+        description: First event of the PR in the warehouse.
+      - name: last_event_at
+        data_type: timestamp
+        description: Latest event of the PR (drives the incremental lookback).
+
+  - name: fct_repo_daily_activity
+    description: >
+      One row per repository per UTC day with activity: stars, forks, PR and issue
+      flow, reviews and active human contributors.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: [repo_id, activity_date]
+    columns:
+      - name: repo_id
+        data_type: bigint
+        description: Repository.
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_repo')
+                field: repo_id
+      - name: activity_date
+        data_type: date
+        description: UTC day.
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: stars
+        data_type: bigint
+        description: New stars (WatchEvent started).
+      - name: forks
+        data_type: bigint
+        description: New forks.
+      - name: prs_opened
+        data_type: bigint
+        description: Pull requests opened.
+      - name: prs_merged
+        data_type: bigint
+        description: Pull requests merged.
+      - name: prs_closed_unmerged
+        data_type: bigint
+        description: Pull requests closed without merge.
+      - name: reviews
+        data_type: bigint
+        description: PR reviews submitted (bots included).
+      - name: issues_opened
+        data_type: bigint
+        description: Issues opened.
+      - name: issues_closed
+        data_type: bigint
+        description: Issues closed.
+      - name: issue_comments
+        data_type: bigint
+        description: Issue and PR comments.
+      - name: active_contributors
+        data_type: bigint
+        description: Distinct human actors who opened a PR or issue, reviewed or commented.
+      - name: events_total
+        data_type: bigint
+        description: All events on the repository that day.
+      - name: last_event_at
+        data_type: timestamp
+        description: Latest event of the day (drives the incremental lookback).
+
+unit_tests:
+  - name: test_fct_pull_requests_lifecycle
+    description: >
+      Merged PR with an author self-review, a bot review and a human approval;
+      closed-unmerged PR; PR opened before the history starts.
+    model: fct_pull_requests
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('int_pull_request_events')
+        rows:
+          - {event_id: "1", pull_request_id: 10, pull_request_number: 1, repo_id: 100, actor_id: 1, is_bot_actor: false, action: opened, base_ref: main, created_at: "2026-12-01 10:00:00"}
+          - {event_id: "2", pull_request_id: 10, pull_request_number: 1, repo_id: 100, actor_id: 9, is_bot_actor: false, action: merged, base_ref: main, created_at: "2026-12-01 14:00:00"}
+          - {event_id: "3", pull_request_id: 20, pull_request_number: 2, repo_id: 100, actor_id: 2, is_bot_actor: false, action: opened, base_ref: main, created_at: "2026-12-01 10:00:00"}
+          - {event_id: "4", pull_request_id: 20, pull_request_number: 2, repo_id: 100, actor_id: 2, is_bot_actor: false, action: closed, base_ref: main, created_at: "2026-12-01 11:00:00"}
+          - {event_id: "5", pull_request_id: 30, pull_request_number: 3, repo_id: 100, actor_id: 9, is_bot_actor: false, action: merged, base_ref: main, created_at: "2026-12-01 12:00:00"}
+      - input: ref('int_pull_request_reviews')
+        rows:
+          - {event_id: "r1", pull_request_id: 10, review_id: 1, repo_id: 100, reviewer_actor_id: 1, is_bot_actor: false, review_state: commented, created_at: "2026-12-01 10:30:00"}
+          - {event_id: "r2", pull_request_id: 10, review_id: 2, repo_id: 100, reviewer_actor_id: 7, is_bot_actor: true, review_state: commented, created_at: "2026-12-01 10:45:00"}
+          - {event_id: "r3", pull_request_id: 10, review_id: 3, repo_id: 100, reviewer_actor_id: 5, is_bot_actor: false, review_state: approved, created_at: "2026-12-01 12:00:00"}
+    expect:
+      rows:
+        - {pull_request_id: 10, state: merged, opened_by_actor_id: 1, first_review_at: "2026-12-01 12:00:00", first_approval_at: "2026-12-01 12:00:00", review_count: 1, approval_count: 1, hours_to_first_review: 2.0, hours_to_merge: 4.0, closed_at: null, is_opened_in_history: true}
+        - {pull_request_id: 20, state: closed, opened_by_actor_id: 2, first_review_at: null, first_approval_at: null, review_count: 0, approval_count: 0, hours_to_first_review: null, hours_to_merge: null, closed_at: "2026-12-01 11:00:00", is_opened_in_history: true}
+        - {pull_request_id: 30, state: merged, opened_by_actor_id: null, first_review_at: null, first_approval_at: null, review_count: 0, approval_count: 0, hours_to_first_review: null, hours_to_merge: null, closed_at: null, is_opened_in_history: false}

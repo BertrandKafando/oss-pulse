@@ -33,4 +33,4 @@ models:
 
 snapshots:
   oss_pulse:
-    +schema: marts
+    +schema: intermediate

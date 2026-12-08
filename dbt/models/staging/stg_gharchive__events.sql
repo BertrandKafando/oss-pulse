@@ -10,6 +10,7 @@ renamed as (
         event_type,
         actor_id,
         actor_login,
+        coalesce(actor_login like '%[bot]', false) as is_bot_actor,
         repo_id,
         repo_name,
         org_id,

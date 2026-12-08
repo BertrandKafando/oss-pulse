@@ -8,8 +8,13 @@ exclude_rules = ST06
 apply_dbt_builtins = True
 load_macros_from_path = dbt/macros
 
+# `action`, `state` are GitHub domain names; allow keywords as unquoted identifiers.
+[sqlfluff:rules:references.keywords]
+unquoted_identifiers_policy = none
+
 [sqlfluff:indentation]
 tab_space_size = 4
+template_blocks_indent = false
 
 [sqlfluff:rules:capitalisation.keywords]
 capitalisation_policy = lower
