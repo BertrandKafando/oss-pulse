@@ -2,4 +2,5 @@
 databricks_host = "https://dbc-xxxx.cloud.databricks.com"
 catalog         = "workspace"
 environments    = ["dev", "prod"]
+deployers       = {}   # e.g. { prod = "<service-principal-application-id>" }
 marts_readers   = []

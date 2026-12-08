@@ -20,6 +20,21 @@ variable "environments" {
   }
 }
 
+variable "deployers" {
+  description = <<-EOT
+    Principal that deploys and runs the jobs of each environment, keyed by env.
+    For a service principal use its application ID, e.g. { prod = "e3cbe1e2-..." }.
+    It gets USE_CATALOG on the catalog and ALL_PRIVILEGES on that env's schemas only.
+  EOT
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for e in keys(var.deployers) : contains(["dev", "prod"], e)])
+    error_message = "deployers keys must be dev and/or prod."
+  }
+}
+
 variable "marts_readers" {
   description = "Principals (users or groups) granted read access to <env>_marts."
   type        = set(string)

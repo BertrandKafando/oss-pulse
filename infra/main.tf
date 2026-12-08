@@ -6,6 +6,14 @@ locals {
     "${pair[0]}_${pair[1]}" => { env = pair[0], layer = pair[1] }
   }
 
+  # One grant per (schema of the env, deployer of that env).
+  deployer_schema_grants = {
+    for key, s in local.schemas : key => {
+      schema    = key
+      principal = var.deployers[s.env]
+    } if contains(keys(var.deployers), s.env)
+  }
+
   marts_grants = {
     for pair in setproduct(var.environments, var.marts_readers) :
     "${pair[0]}/${pair[1]}" => { env = pair[0], principal = pair[1] }
@@ -45,6 +53,24 @@ resource "databricks_volume" "checkpoints" {
   name         = "checkpoints"
   volume_type  = "MANAGED"
   comment      = "Auto Loader checkpoints for bronze (${each.key})."
+}
+
+# Deployers (e.g. the GitHub Actions service principal for prod) own their env only.
+# databricks_grant is non-authoritative: it never revokes other principals' grants.
+resource "databricks_grant" "deployer_catalog" {
+  for_each = toset(values(var.deployers))
+
+  catalog    = var.catalog
+  principal  = each.value
+  privileges = ["USE_CATALOG"]
+}
+
+resource "databricks_grant" "deployer_schema" {
+  for_each = local.deployer_schema_grants
+
+  schema     = databricks_schema.this[each.value.schema].id
+  principal  = each.value.principal
+  privileges = ["ALL_PRIVILEGES"]
 }
 
 # Non-authoritative grants: only adds read access on marts, never revokes others.
