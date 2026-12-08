@@ -1,0 +1,57 @@
+locals {
+  layers = ["landing", "bronze", "staging", "intermediate", "marts"]
+
+  schemas = {
+    for pair in setproduct(var.environments, local.layers) :
+    "${pair[0]}_${pair[1]}" => { env = pair[0], layer = pair[1] }
+  }
+
+  marts_grants = {
+    for pair in setproduct(var.environments, var.marts_readers) :
+    "${pair[0]}/${pair[1]}" => { env = pair[0], principal = pair[1] }
+  }
+}
+
+resource "databricks_schema" "this" {
+  for_each = local.schemas
+
+  catalog_name = var.catalog
+  name         = each.key
+  comment      = "OSS Pulse ${each.value.layer} layer (${each.value.env}). Managed by Terraform."
+  properties = {
+    project = "oss-pulse"
+    env     = each.value.env
+    layer   = each.value.layer
+  }
+}
+
+# Raw hourly GH Archive files: /Volumes/<catalog>/<env>_landing/gharchive/
+resource "databricks_volume" "landing" {
+  for_each = var.environments
+
+  catalog_name = var.catalog
+  schema_name  = databricks_schema.this["${each.key}_landing"].name
+  name         = "gharchive"
+  volume_type  = "MANAGED"
+  comment      = "Raw GH Archive .json.gz files (${each.key})."
+}
+
+# Auto Loader checkpoints: /Volumes/<catalog>/<env>_bronze/checkpoints/
+resource "databricks_volume" "checkpoints" {
+  for_each = var.environments
+
+  catalog_name = var.catalog
+  schema_name  = databricks_schema.this["${each.key}_bronze"].name
+  name         = "checkpoints"
+  volume_type  = "MANAGED"
+  comment      = "Auto Loader checkpoints for bronze (${each.key})."
+}
+
+# Non-authoritative grants: only adds read access on marts, never revokes others.
+resource "databricks_grant" "marts_read" {
+  for_each = local.marts_grants
+
+  schema     = databricks_schema.this["${each.value.env}_marts"].id
+  principal  = each.value.principal
+  privileges = ["USE_SCHEMA", "SELECT"]
+}
