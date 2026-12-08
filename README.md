@@ -73,8 +73,9 @@ git tag v0.1.0 && git push origin v0.1.0
 
 The workflow checks that the tag is on `main`, runs lint and unit tests, then
 runs `databricks bundle deploy -t prod`. It needs the GitHub environment `prod`
-with secrets `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` and
-`DATABRICKS_CLIENT_SECRET` (service principal OAuth). The service principal's
+with secrets `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET`
+(service principal OAuth secret with the **All APIs** scope; the host comes from
+`databricks.yml`). The service principal's
 Unity Catalog grants (`USE_CATALOG` + `ALL_PRIVILEGES` on `prod_*` schemas only)
 are managed in Terraform via the `deployers` variable.
 

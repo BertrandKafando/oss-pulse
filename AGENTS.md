@@ -152,8 +152,8 @@ CI (`ci.yml`, on PR): ruff → pytest unit → sqlfluff → `dbt build` slim CI
 
 CD (`deploy.yml`, on tag `v*.*.*`): tag-on-main check → ruff + sqlfluff +
 pytest unit → `databricks bundle deploy -t prod` (GitHub environment `prod`,
-service-principal OAuth secrets `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`,
-`DATABRICKS_CLIENT_SECRET`).
+service-principal OAuth secrets `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`;
+the secret needs the **All APIs** scope; host comes from `databricks.yml`).
 Planned: `terraform apply` (needs a remote state backend first; until then infra
 is applied from a laptop) → `dbt build` on prod → `dbt docs generate` → Pages.
 
