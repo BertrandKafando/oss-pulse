@@ -20,7 +20,12 @@ renamed as (
         created_at,
         ingested_at
     from source
-    where event_id is not null
+    -- GH Archive occasionally ships events with an empty `repo` object (e.g. a fork
+    -- of a deleted repo): they cannot be attributed to a project. The source test
+    -- on repo_id (severity warn) keeps them visible.
+    where
+        event_id is not null
+        and repo_id is not null
 ),
 
 -- Bronze dedupes within a bounded MERGE window; dedupe again so staging is exact.
