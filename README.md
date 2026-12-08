@@ -1,7 +1,7 @@
 # OSS Pulse
 
 Hourly analytics warehouse on public GitHub event data ([GH Archive](https://www.gharchive.org/)).
-Raw events land in a Databricks lakehouse (bronze), then dbt Fusion builds a tested
+Raw events land in a Databricks lakehouse (bronze), then dbt builds a tested
 star schema that measures open-source project health: active contributors,
 PR merge time, contributor retention, star growth.
 
@@ -15,8 +15,8 @@ GH Archive (hourly .json.gz)
        download → UC volume /Volumes/<catalog>/<env>_landing/gharchive/
        load     → Auto Loader → <env>_bronze.gh_events (Delta, deduped on event_id)
   └─ Job `transform_marts` (trigger: table update on bronze)
-       dbt_build → <env>_staging → <env>_intermediate → <env>_marts
-       validate  → post-build checks
+       dbt_build → dbt Core (dbt_task) <env>_staging → <env>_intermediate → <env>_marts
+       validate  → dbt source freshness (warn 2 h, error 6 h)
 ```
 
 Environments are isolated by schema prefix (`dev_*` / `prod_*`) inside one catalog.
@@ -54,7 +54,7 @@ Marts have enforced contracts. Facts use the durable key `repo_id`; join
 | Path | Content |
 |---|---|
 | `src/oss_pulse/` | Python package: ingestion entry points, pure PySpark transforms, utils |
-| `dbt/` | dbt Fusion project (staging → intermediate → marts, snapshots) |
+| `dbt/` | dbt project (staging → intermediate → marts, snapshots): Fusion locally, Core in the job |
 | `resources/` | Databricks job definitions (Declarative Automation Bundles) |
 | `infra/` | Terraform: schemas, volumes, grants |
 | `tests/` | `unit/` (local Spark) and `integration/` (dev target only) |
@@ -80,6 +80,8 @@ Databricks Free Edition quotas, so runs are triggered manually:
 ```bash
 # last 3 complete hours (default window); re-running is idempotent
 databricks bundle run ingest_gharchive -t dev
+# dbt build + freshness check (also triggered by bronze updates when unpaused)
+databricks bundle run transform_marts -t dev
 ```
 
 Re-running never duplicates data: existing files are skipped, Auto Loader
