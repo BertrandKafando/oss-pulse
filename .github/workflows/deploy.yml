@@ -50,8 +50,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     environment: prod            # add required reviewers on this environment in GitHub settings
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+    env:                         # host comes from databricks.yml (single source)
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
     steps:
