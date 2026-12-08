@@ -34,12 +34,51 @@ Environments are isolated by schema prefix (`dev_*` / `prod_*`) inside one catal
 
 ## Local development
 
+Requires Python 3.12 (pinned in `.python-version`), Java 17, the Databricks CLI
+and the dbt Fusion CLI.
+
 ```bash
 uv sync --extra dev
 uv run ruff check . && uv run pytest tests/unit
 cd dbt && dbt parse
 databricks bundle validate -t dev && databricks bundle deploy -t dev
 ```
+
+## Running the pipeline
+
+Job schedules are deployed **paused** on every target to stay inside the
+Databricks Free Edition quotas, so runs are triggered manually:
+
+```bash
+# last 3 complete hours (default window); re-running is idempotent
+databricks bundle run ingest_gharchive -t dev
+```
+
+Re-running never duplicates data: existing files are skipped, Auto Loader
+remembers processed files, and the bronze MERGE ignores already-loaded `event_id`s.
+
+## Deployment
+
+| Target | Schemas | Deployed by | Trigger |
+|---|---|---|---|
+| dev | `dev_*` | developer laptop | `databricks bundle deploy -t dev` |
+| prod | `prod_*` | GitHub Actions ([deploy.yml](.github/workflows/deploy.yml)) | version tag on `main` |
+
+Merging to `main` does not deploy. To release:
+
+```bash
+git checkout main && git pull
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The workflow checks that the tag is on `main`, runs lint and unit tests, then
+runs `databricks bundle deploy -t prod`. It needs the GitHub environment `prod`
+with secrets `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` and
+`DATABRICKS_CLIENT_SECRET` (service principal OAuth).
+
+Infrastructure (schemas, volumes) is managed with Terraform in [infra/](infra/)
+and is currently applied from a laptop; it moves to CD once state is in a
+remote backend.
 
 ## Benchmarks
 
