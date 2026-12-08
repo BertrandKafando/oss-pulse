@@ -196,7 +196,7 @@ leave the placeholder `[X]`.
 - [ ] Week 2 — dbt staging, intermediate, marts, `dim_repo` snapshot.
   - [x] staging, intermediate, `snap_repo`/`dim_repo`, `dim_actor`,
         `fct_pull_requests`, `fct_repo_daily_activity` (built and tested on dev)
-  - [ ] contributor retention mart + dbt unit test
+  - [x] contributor retention mart (weekly) + dbt unit test
   - [ ] `transform_marts` job (decide how to run dbt Fusion from Databricks)
 - [ ] Week 3 — Unit/data/integration tests, contracts, CI and CD workflows.
 - [ ] Week 4 — Benchmarks, AI/BI dashboard, dbt docs on Pages, README final.
