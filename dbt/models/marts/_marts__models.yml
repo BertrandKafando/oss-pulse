@@ -203,6 +203,54 @@ models:
         data_type: timestamp
         description: Latest event of the day (drives the incremental lookback).
 
+  - name: fct_contributor_retention
+    description: >
+      Weekly contributor retention per repository (Monday weeks, UTC, bots
+      excluded). Includes weeks with no activity that follow an active week, so
+      churn shows as retention_rate = 0. New contributors are overstated in the
+      first week of history (is_first_week_of_history).
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: [repo_id, week_start]
+    columns:
+      - name: repo_id
+        data_type: bigint
+        description: Repository.
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_repo')
+                field: repo_id
+      - name: week_start
+        data_type: date
+        description: Monday of the UTC week.
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: active_contributors
+        data_type: bigint
+        description: Distinct human contributors active this week.
+      - name: new_contributors
+        data_type: bigint
+        description: Contributors seen on the repo for the first time.
+      - name: retained_contributors
+        data_type: bigint
+        description: Contributors also active the previous week.
+      - name: reactivated_contributors
+        data_type: bigint
+        description: Contributors seen before, but not the previous week.
+      - name: previous_week_contributors
+        data_type: bigint
+        description: Active contributors of the previous week (retention denominator).
+      - name: retention_rate
+        data_type: double
+        description: retained / previous_week_contributors; null when the previous week had none.
+      - name: is_first_week_of_history
+        data_type: boolean
+        description: True for the first week of warehouse history (every contributor looks new).
+
 unit_tests:
   - name: test_fct_pull_requests_lifecycle
     description: >
@@ -230,3 +278,28 @@ unit_tests:
         - {pull_request_id: 10, state: merged, opened_by_actor_id: 1, first_review_at: "2026-12-01 12:00:00", first_approval_at: "2026-12-01 12:00:00", review_count: 1, approval_count: 1, hours_to_first_review: 2.0, hours_to_merge: 4.0, closed_at: null, is_opened_in_history: true}
         - {pull_request_id: 20, state: closed, opened_by_actor_id: 2, first_review_at: null, first_approval_at: null, review_count: 0, approval_count: 0, hours_to_first_review: null, hours_to_merge: null, closed_at: "2026-12-01 11:00:00", is_opened_in_history: true}
         - {pull_request_id: 30, state: merged, opened_by_actor_id: null, first_review_at: null, first_approval_at: null, review_count: 0, approval_count: 0, hours_to_first_review: null, hours_to_merge: null, closed_at: null, is_opened_in_history: false}
+
+  - name: test_fct_contributor_retention_weekly
+    description: >
+      A active wk1+wk2 (retained), B wk1 only (churn), C new in wk2, D wk1 then
+      wk4 (reactivated), bot active wk1+wk2 (ignored). Week 3 has no activity
+      but must appear with retention 0.
+    model: fct_contributor_retention
+    given:
+      - input: ref('int_contributions')
+        rows:
+          - {event_id: "1", repo_id: 100, actor_id: 1, is_bot_actor: false, contribution_date: "2026-11-30"}
+          - {event_id: "2", repo_id: 100, actor_id: 2, is_bot_actor: false, contribution_date: "2026-12-01"}
+          - {event_id: "3", repo_id: 100, actor_id: 4, is_bot_actor: false, contribution_date: "2026-12-06"}
+          - {event_id: "4", repo_id: 100, actor_id: 9, is_bot_actor: true, contribution_date: "2026-11-30"}
+          - {event_id: "5", repo_id: 100, actor_id: 1, is_bot_actor: false, contribution_date: "2026-12-08"}
+          - {event_id: "6", repo_id: 100, actor_id: 1, is_bot_actor: false, contribution_date: "2026-12-09"}
+          - {event_id: "7", repo_id: 100, actor_id: 3, is_bot_actor: false, contribution_date: "2026-12-10"}
+          - {event_id: "8", repo_id: 100, actor_id: 9, is_bot_actor: true, contribution_date: "2026-12-07"}
+          - {event_id: "9", repo_id: 100, actor_id: 4, is_bot_actor: false, contribution_date: "2026-12-21"}
+    expect:
+      rows:
+        - {week_start: "2026-11-30", active_contributors: 3, new_contributors: 3, retained_contributors: 0, reactivated_contributors: 0, previous_week_contributors: 0, retention_rate: null, is_first_week_of_history: true}
+        - {week_start: "2026-12-07", active_contributors: 2, new_contributors: 1, retained_contributors: 1, reactivated_contributors: 0, previous_week_contributors: 3, retention_rate: 0.3333333333333333, is_first_week_of_history: false}
+        - {week_start: "2026-12-14", active_contributors: 0, new_contributors: 0, retained_contributors: 0, reactivated_contributors: 0, previous_week_contributors: 2, retention_rate: 0.0, is_first_week_of_history: false}
+        - {week_start: "2026-12-21", active_contributors: 1, new_contributors: 0, retained_contributors: 0, reactivated_contributors: 1, previous_week_contributors: 0, retention_rate: null, is_first_week_of_history: false}
