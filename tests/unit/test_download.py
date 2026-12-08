@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+import requests
+
+from oss_pulse.ingestion.download import (
+    default_window,
+    download_hour,
+    download_hours,
+    partial_name,
+)
+
+HOUR = datetime(2026, 12, 1, 5, tzinfo=UTC)
+FILENAME = "2026-12-01-5.json.gz"
+
+
+class FakeResponse:
+    def __init__(self, status: int, body: bytes = b"", content_length: int | None = None) -> None:
+        self.status_code = status
+        self._body = body
+        length = len(body) if content_length is None else content_length
+        self.headers = {"Content-Length": str(length)} if status == 200 else {}
+
+    def __enter__(self) -> FakeResponse:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def raise_for_status(self) -> None:
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"HTTP {self.status_code}")
+
+    def iter_content(self, chunk_size: int) -> Iterator[bytes]:
+        for i in range(0, len(self._body), 3):
+            yield self._body[i : i + 3]
+
+
+class FakeSession:
+    def __init__(self, response: FakeResponse) -> None:
+        self.response = response
+        self.urls: list[str] = []
+
+    def get(self, url: str, **_: Any) -> FakeResponse:
+        self.urls.append(url)
+        return self.response
+
+
+def test_downloads_new_file(tmp_path: Path) -> None:
+    session = FakeSession(FakeResponse(200, b"gzipped-bytes"))
+    result = download_hour(HOUR, tmp_path, session)  # type: ignore[arg-type]
+    assert result.status == "downloaded"
+    assert result.bytes_written == len(b"gzipped-bytes")
+    assert (tmp_path / FILENAME).read_bytes() == b"gzipped-bytes"
+    assert session.urls == [f"https://data.gharchive.org/{FILENAME}"]
+    assert not (tmp_path / partial_name(FILENAME)).exists()
+
+
+def test_existing_file_is_skipped_without_http_call(tmp_path: Path) -> None:
+    (tmp_path / FILENAME).write_bytes(b"already here")
+    session = FakeSession(FakeResponse(200, b"new"))
+    result = download_hour(HOUR, tmp_path, session)  # type: ignore[arg-type]
+    assert result.status == "skipped"
+    assert session.urls == []
+    assert (tmp_path / FILENAME).read_bytes() == b"already here"
+
+
+def test_not_yet_published_hour_is_missing(tmp_path: Path) -> None:
+    result = download_hour(HOUR, tmp_path, FakeSession(FakeResponse(404)))  # type: ignore[arg-type]
+    assert result.status == "missing"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_truncated_download_fails_and_leaves_no_file(tmp_path: Path) -> None:
+    session = FakeSession(FakeResponse(200, b"short", content_length=999))
+    result = download_hour(HOUR, tmp_path, session)  # type: ignore[arg-type]
+    assert result.status == "failed"
+    assert "truncated" in (result.error or "")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_server_error_fails(tmp_path: Path) -> None:
+    result = download_hour(HOUR, tmp_path, FakeSession(FakeResponse(500)))  # type: ignore[arg-type]
+    assert result.status == "failed"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_rerun_is_idempotent(tmp_path: Path) -> None:
+    session = FakeSession(FakeResponse(200, b"data"))
+    first = download_hours([HOUR], tmp_path, session)  # type: ignore[arg-type]
+    second = download_hours([HOUR], tmp_path, session)  # type: ignore[arg-type]
+    assert [r.status for r in first + second] == ["downloaded", "skipped"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == [FILENAME]
+
+
+def test_partial_files_do_not_match_autoloader_glob() -> None:
+    assert not partial_name(FILENAME).endswith(".json.gz")
+
+
+def test_default_window_excludes_current_hour() -> None:
+    start, end = default_window(datetime(2026, 12, 1, 10, 15, tzinfo=UTC), lookback_hours=3)
+    assert (start, end) == (
+        datetime(2026, 12, 1, 7, tzinfo=UTC),
+        datetime(2026, 12, 1, 9, tzinfo=UTC),
+    )
+
+
+def test_default_window_rejects_zero_lookback() -> None:
+    with pytest.raises(ValueError):
+        default_window(datetime(2026, 12, 1, 10, tzinfo=UTC), lookback_hours=0)

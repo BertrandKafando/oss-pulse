@@ -10,11 +10,17 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pyspark>=3.5,<3.6",            # local SparkSession for unit tests (matches local Spark 3.5)
+    "pyspark>=4.0,<4.1",            # local SparkSession for unit tests (Spark 4, like serverless)
+    "pandas>=2.0,<3",               # required by pyspark.testing (assertDataFrameEqual)
+    "pyarrow>=14",                  # required by pyspark.testing
     "pytest>=8.0",
     "ruff>=0.8",
     "sqlfluff>=3.2",                # SQL lint, dialect databricks
 ]
+
+[project.scripts]
+oss-pulse-download = "oss_pulse.ingestion.download:main"
+oss-pulse-load-bronze = "oss_pulse.ingestion.load_bronze:main"
 
 [build-system]
 requires = ["hatchling"]
