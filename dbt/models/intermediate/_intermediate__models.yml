@@ -1,0 +1,96 @@
+models:
+  - name: int_pull_request_events
+    description: One row per PullRequestEvent with the parsed PR id, number and action.
+    columns:
+      - name: event_id
+        description: GitHub event id (primary key).
+        data_tests: [unique, not_null]
+      - name: pull_request_id
+        description: GitHub pull request id.
+        data_tests: [not_null]
+      - name: pull_request_number
+        description: PR number inside its repository.
+      - name: repo_id
+        description: Repository the PR belongs to.
+        data_tests: [not_null]
+      - name: actor_id
+        description: User who performed the action.
+      - name: is_bot_actor
+        description: True when the actor is a GitHub App bot.
+      - name: action
+        description: PR action (opened, merged, closed, reopened, labeled, ...).
+        data_tests: [not_null]
+      - name: base_ref
+        description: Target branch of the PR.
+      - name: created_at
+        description: Event timestamp (UTC).
+        data_tests: [not_null]
+
+  - name: int_pull_request_reviews
+    description: One row per submitted PR review (action = created).
+    columns:
+      - name: event_id
+        description: GitHub event id (primary key).
+        data_tests: [unique, not_null]
+      - name: pull_request_id
+        description: Reviewed pull request id.
+        data_tests: [not_null]
+      - name: review_id
+        description: GitHub review id.
+      - name: repo_id
+        description: Repository of the reviewed PR.
+      - name: reviewer_actor_id
+        description: User who submitted the review.
+      - name: is_bot_actor
+        description: True when the reviewer is a GitHub App bot.
+      - name: review_state
+        description: approved, changes_requested or commented.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [approved, changes_requested, commented, dismissed, pending]
+      - name: created_at
+        description: Review event timestamp (UTC).
+        data_tests: [not_null]
+
+  - name: int_contributions
+    description: >
+      Visible contributions to a repository: PR opened, PR review, issue opened,
+      issue comment. Bots are flagged, not removed.
+    columns:
+      - name: event_id
+        description: GitHub event id (primary key).
+        data_tests: [unique, not_null]
+      - name: repo_id
+        description: Repository receiving the contribution.
+        data_tests: [not_null]
+      - name: actor_id
+        description: Contributor.
+      - name: is_bot_actor
+        description: True when the contributor is a GitHub App bot.
+      - name: contribution_type
+        description: pr_opened, pr_review, issue_opened or issue_comment.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pr_opened, pr_review, issue_opened, issue_comment]
+      - name: created_at
+        description: Contribution timestamp (UTC).
+      - name: contribution_date
+        description: UTC date of the contribution.
+
+  - name: int_repos_latest
+    description: Latest known name and organization per repository (input of snap_repo).
+    columns:
+      - name: repo_id
+        description: GitHub repository id (primary key).
+        data_tests: [unique, not_null]
+      - name: repo_name
+        description: owner/name at the latest event.
+      - name: org_id
+        description: Organization id, null for user-owned repositories.
+      - name: org_login
+        description: Organization login.
+      - name: last_seen_at
+        description: Timestamp of the latest event on the repository.

@@ -17,6 +17,10 @@ models:
         description: Id of the user who triggered the event.
       - name: actor_login
         description: Login of the user who triggered the event.
+      - name: is_bot_actor
+        description: True when the actor login ends with `[bot]` (GitHub Apps).
+        data_tests:
+          - not_null
       - name: repo_id
         description: Id of the repository the event belongs to.
         data_tests:
