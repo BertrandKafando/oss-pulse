@@ -13,7 +13,7 @@ events as (
     select * from {{ ref('stg_gharchive__events') }}
     where
         event_type = 'PullRequestEvent'
-        and {{ incremental_lookback('created_at') }}
+        and {{ incremental_lookback('ingested_at') }}
 ),
 
 -- GH Archive PR payloads are slim (id, number, base, head): lifecycle timestamps
@@ -28,7 +28,8 @@ parsed as (
         is_bot_actor,
         cast(payload:action as string) as action,
         cast(payload:pull_request.base.ref as string) as base_ref,
-        created_at
+        created_at,
+        ingested_at
     from events
 )
 

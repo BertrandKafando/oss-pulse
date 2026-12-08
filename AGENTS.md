@@ -111,7 +111,9 @@ dbt
   `unique` + `not_null`. Foreign keys get `relationships`.
 - Marts have **model contracts** (`contract: enforced: true`).
 - Incremental models use `incremental_strategy: merge` with a **3-hour
-  lookback window** on `created_at` to capture late-arriving events.
+  lookback window** on the load time `ingested_at` (macro `incremental_lookback`),
+  not on `created_at`: late-arriving and backfilled events are always picked up.
+  Facts store their own watermark column `last_ingested_at`.
 - `dim_repo` history comes from a snapshot (SCD2, `check` strategy).
 - Lint SQL with `sqlfluff` (dialect `databricks`).
 - Two engines run the same project: **dbt Fusion** locally (fast parse/compile)

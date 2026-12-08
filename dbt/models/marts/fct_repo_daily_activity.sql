@@ -27,7 +27,7 @@ contributions as (
 touched_days as (
     select distinct to_date(created_at) as activity_date
     from events
-    where {{ incremental_lookback('created_at', target_column='last_event_at') }}
+    where {{ incremental_lookback('ingested_at', target_column='last_ingested_at') }}
 ),
 {% endif %}
 
@@ -56,7 +56,8 @@ event_counts as (
         count_if(event_type = 'IssuesEvent' and action = 'closed') as issues_closed,
         count_if(event_type = 'IssueCommentEvent' and action = 'created') as issue_comments,
         count(*) as events_total,
-        max(created_at) as last_event_at
+        max(created_at) as last_event_at,
+        max(ingested_at) as last_ingested_at
     from scoped_events
     where repo_id is not null
     group by repo_id, activity_date
@@ -91,7 +92,8 @@ final as (
         cast(e.issue_comments as bigint) as issue_comments,
         cast(coalesce(c.active_contributors, 0) as bigint) as active_contributors,
         cast(e.events_total as bigint) as events_total,
-        cast(e.last_event_at as timestamp) as last_event_at
+        cast(e.last_event_at as timestamp) as last_event_at,
+        cast(e.last_ingested_at as timestamp) as last_ingested_at
     from event_counts as e
     left join contributors as c
         on e.repo_id = c.repo_id and e.activity_date = c.activity_date

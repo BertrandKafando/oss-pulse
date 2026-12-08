@@ -25,6 +25,8 @@ models:
       - name: created_at
         description: Event timestamp (UTC).
         data_tests: [not_null]
+      - name: ingested_at
+        description: When the event was loaded into bronze (incremental watermark).
 
   - name: int_pull_request_reviews
     description: One row per submitted PR review (action = created).
@@ -52,6 +54,8 @@ models:
       - name: created_at
         description: Review event timestamp (UTC).
         data_tests: [not_null]
+      - name: ingested_at
+        description: When the event was loaded into bronze (incremental watermark).
 
   - name: int_contributions
     description: >
@@ -79,6 +83,8 @@ models:
         description: Contribution timestamp (UTC).
       - name: contribution_date
         description: UTC date of the contribution.
+      - name: ingested_at
+        description: When the event was loaded into bronze (incremental watermark).
 
   - name: int_repos_latest
     description: Latest known name and organization per repository (input of snap_repo).

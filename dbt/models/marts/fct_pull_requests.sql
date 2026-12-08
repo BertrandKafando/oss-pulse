@@ -26,10 +26,10 @@ reviews as (
 {% if is_incremental() %}
 touched as (
     select pull_request_id from pr_events
-    where {{ incremental_lookback('created_at', target_column='last_event_at') }}
+    where {{ incremental_lookback('ingested_at', target_column='last_ingested_at') }}
     union distinct
     select pull_request_id from reviews
-    where {{ incremental_lookback('created_at', target_column='last_event_at') }}
+    where {{ incremental_lookback('ingested_at', target_column='last_ingested_at') }}
 ),
 {% endif %}
 
@@ -91,7 +91,8 @@ event_rollup as (
         max(pull_request_number) as pull_request_number,
         count_if(action = 'reopened') as reopened_count,
         min(created_at) as first_event_at,
-        max(created_at) as last_event_at
+        max(created_at) as last_event_at,
+        max(ingested_at) as last_ingested_at
     from scoped_events
     group by pull_request_id
 ),
@@ -103,8 +104,7 @@ review_rollup as (
         min(r.created_at) as first_review_at,
         min(case when r.review_state = 'approved' then r.created_at end) as first_approval_at,
         count(*) as review_count,
-        count_if(r.review_state = 'approved') as approval_count,
-        max(r.created_at) as last_review_at
+        count_if(r.review_state = 'approved') as approval_count
     from scoped_reviews as r
     left join opened as o on r.pull_request_id = o.pull_request_id
     where
@@ -113,10 +113,20 @@ review_rollup as (
     group by r.pull_request_id
 ),
 
+-- Activity bounds over every review (bots and author included), for last_event_at.
+review_activity as (
+    select
+        pull_request_id,
+        max(created_at) as last_review_at,
+        max(ingested_at) as last_review_ingested_at
+    from scoped_reviews
+    group by pull_request_id
+),
+
 all_prs as (
     select pull_request_id from event_rollup
     union distinct
-    select pull_request_id from review_rollup
+    select pull_request_id from review_activity
 ),
 
 joined as (
@@ -144,10 +154,12 @@ joined as (
         coalesce(rv.approval_count, 0) as approval_count,
         o.opened_at is not null as is_opened_in_history,
         least(e.first_event_at, rv.first_review_at) as first_event_at,
-        greatest(e.last_event_at, rv.last_review_at) as last_event_at
+        greatest(e.last_event_at, ra.last_review_at) as last_event_at,
+        greatest(e.last_ingested_at, ra.last_review_ingested_at) as last_ingested_at
     from all_prs as p
     left join event_rollup as e on p.pull_request_id = e.pull_request_id
     left join review_rollup as rv on p.pull_request_id = rv.pull_request_id
+    left join review_activity as ra on p.pull_request_id = ra.pull_request_id
     left join opened as o on p.pull_request_id = o.pull_request_id
     left join merged as m on p.pull_request_id = m.pull_request_id
     left join last_transition as t on p.pull_request_id = t.pull_request_id
@@ -183,7 +195,8 @@ final as (
         ) as hours_to_merge,
         cast(is_opened_in_history as boolean) as is_opened_in_history,
         cast(first_event_at as timestamp) as first_event_at,
-        cast(last_event_at as timestamp) as last_event_at
+        cast(last_event_at as timestamp) as last_event_at,
+        cast(last_ingested_at as timestamp) as last_ingested_at
     from joined
     -- PRs known only through reviews have no repo yet; they appear once a PR event lands.
     where repo_id is not null

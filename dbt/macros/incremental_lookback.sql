@@ -5,8 +5,11 @@
     `lookback_hours` older than the latest `target_column` already in {{ this }}.
     On full refresh / first run, keep everything.
 
-    Usage: where {{ incremental_lookback('created_at') }}
-           where {{ incremental_lookback('created_at', target_column='last_event_at') }}
+    The watermark is the LOAD time (`ingested_at`), not the event time: events
+    loaded late (backfilled hours, catch-up after an outage) are always picked up.
+
+    Usage: where {{ incremental_lookback('ingested_at') }}
+           where {{ incremental_lookback('ingested_at', target_column='last_ingested_at') }}
 #}
 {% macro incremental_lookback(source_column, target_column=none) -%}
     {%- if is_incremental() -%}

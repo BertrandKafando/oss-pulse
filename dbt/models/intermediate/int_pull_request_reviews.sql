@@ -13,7 +13,7 @@ events as (
     select * from {{ ref('stg_gharchive__events') }}
     where
         event_type = 'PullRequestReviewEvent'
-        and {{ incremental_lookback('created_at') }}
+        and {{ incremental_lookback('ingested_at') }}
 ),
 
 parsed as (
@@ -25,7 +25,8 @@ parsed as (
         actor_id as reviewer_actor_id,
         is_bot_actor,
         lower(cast(payload:review.state as string)) as review_state,
-        created_at
+        created_at,
+        ingested_at
     from events
     -- 'updated' events edit an existing review; count each review once.
     where cast(payload:action as string) = 'created'

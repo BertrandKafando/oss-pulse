@@ -18,7 +18,7 @@ events as (
             'IssuesEvent',
             'IssueCommentEvent'
         )
-        and {{ incremental_lookback('created_at') }}
+        and {{ incremental_lookback('ingested_at') }}
 ),
 
 -- A contribution is an actor doing visible work on a repo. Push events are not
@@ -30,6 +30,7 @@ classified as (
         actor_id,
         is_bot_actor,
         created_at,
+        ingested_at,
         case
             when
                 event_type = 'PullRequestEvent'
@@ -54,6 +55,7 @@ select
     is_bot_actor,
     contribution_type,
     created_at,
-    to_date(created_at) as contribution_date
+    to_date(created_at) as contribution_date,
+    ingested_at
 from classified
 where contribution_type is not null
