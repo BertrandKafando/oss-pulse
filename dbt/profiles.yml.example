@@ -1,0 +1,21 @@
+# Copy to dbt/profiles.yml (git-ignored) or ~/.dbt/profiles.yml. Never commit the real file.
+# Targets differ only by schema prefix; generate_schema_name builds <env>_<layer>.
+oss_pulse:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST') }}"                  # dbc-xxxx.cloud.databricks.com (no https://)
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"        # /sql/1.0/warehouses/<warehouse-id>
+      catalog: workspace
+      schema: dev_staging
+      auth_type: oauth                                          # laptop: browser OAuth (U2M)
+      threads: 4
+    prod:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      catalog: workspace
+      schema: prod_staging
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"                # CI only, from GitHub secrets
+      threads: 4

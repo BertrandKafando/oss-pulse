@@ -1,0 +1,16 @@
+sources:
+  - name: gharchive
+    description: Raw GH Archive events loaded by the `ingest_gharchive` job (Auto Loader).
+    schema: "{{ env_prefix() }}_bronze"
+    tables:
+      - name: gh_events
+        description: One row per GitHub event (deduped on event_id). `payload` is raw JSON.
+        config:
+          loaded_at_field: created_at
+          freshness:
+            warn_after: {count: 2, period: hour}
+            error_after: {count: 6, period: hour}
+        columns:
+          - name: event_id
+            data_tests:
+              - not_null

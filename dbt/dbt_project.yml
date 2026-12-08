@@ -1,0 +1,36 @@
+name: oss_pulse
+version: "0.1.0"
+profile: oss_pulse
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Environment prefix for schemas (dev_* / prod_*). Defaults to the target name.
+  env: "{{ target.name }}"
+  # Incremental models reprocess this many hours to capture late-arriving events.
+  lookback_hours: 3
+
+models:
+  oss_pulse:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+      +contract:
+        enforced: true
+
+snapshots:
+  oss_pulse:
+    +schema: marts

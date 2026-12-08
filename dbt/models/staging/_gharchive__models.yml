@@ -1,0 +1,39 @@
+models:
+  - name: stg_gharchive__events
+    description: >
+      GitHub events, one row per event_id. Light cleanup only; `payload` stays raw JSON
+      and is parsed per event type in intermediate models.
+    columns:
+      - name: event_id
+        description: GitHub event id (primary key).
+        data_tests:
+          - unique
+          - not_null
+      - name: event_type
+        description: GitHub event type, e.g. PushEvent, PullRequestEvent, WatchEvent.
+        data_tests:
+          - not_null
+      - name: actor_id
+        description: Id of the user who triggered the event.
+      - name: actor_login
+        description: Login of the user who triggered the event.
+      - name: repo_id
+        description: Id of the repository the event belongs to.
+        data_tests:
+          - not_null
+      - name: repo_name
+        description: owner/name of the repository at event time.
+      - name: org_id
+        description: Organization id, null for user-owned repositories.
+      - name: org_login
+        description: Organization login, null for user-owned repositories.
+      - name: payload
+        description: Raw event payload as JSON text.
+      - name: is_public
+        description: Whether the event is public.
+      - name: created_at
+        description: Event timestamp (UTC).
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: When the event was loaded into bronze.
