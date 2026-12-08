@@ -34,6 +34,7 @@ Environments are isolated by schema prefix (`dev_*` / `prod_*`) inside one catal
 | marts | `dim_actor` | user / bot | Latest login, `is_bot` |
 | marts | `fct_pull_requests` | pull request | Accumulating snapshot: opened → first review → approval → merged/closed |
 | marts | `fct_repo_daily_activity` | repo × UTC day | Stars, forks, PR/issue flow, active human contributors |
+| marts | `fct_contributor_retention` | repo × week (Monday, UTC) | New / retained / reactivated contributors, weekly retention rate |
 
 Marts have enforced contracts. Facts use the durable key `repo_id`; join
 `dim_repo` on `is_current` for current names.
