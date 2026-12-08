@@ -134,17 +134,28 @@ Never run integration tests or writes against `prod` from a local machine.
 | Target | Schemas | Who deploys | How |
 |---|---|---|---|
 | dev | `dev_*` | developer, from laptop | `databricks bundle deploy -t dev` |
-| prod | `prod_*` | GitHub Actions only | on merge to `main` |
+| prod | `prod_*` | GitHub Actions only | on a version tag `vX.Y.Z` pushed on `main` |
 
 Branching: short-lived feature branches → PR → `main`. Squash merge.
 Commit messages: Conventional Commits (`feat:`, `fix:`, `test:`, `ci:`…).
+Release: merging to `main` does **not** deploy. Tag a commit on `main`
+(`git tag v0.2.0 && git push origin v0.2.0`) to deploy it to prod; the workflow
+rejects tags that are not on `main`.
+
+Job schedules are deployed **PAUSED** on both targets (quota, §3). Runs are
+triggered manually (`databricks bundle run ingest_gharchive -t dev`) until
+we decide to keep a schedule on.
 
 CI (`ci.yml`, on PR): ruff → pytest unit → sqlfluff → `dbt build` slim CI
 (`state:modified+ --defer` against prod manifest) on dev →
 `databricks bundle validate`.
 
-CD (`deploy.yml`, on main): `terraform apply` (infra/) →
-`databricks bundle deploy -t prod` → `dbt docs generate` → publish to Pages.
+CD (`deploy.yml`, on tag `v*.*.*`): tag-on-main check → ruff + sqlfluff +
+pytest unit → `databricks bundle deploy -t prod` (GitHub environment `prod`,
+service-principal OAuth secrets `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`,
+`DATABRICKS_CLIENT_SECRET`).
+Planned: `terraform apply` (needs a remote state backend first; until then infra
+is applied from a laptop) → `dbt build` on prod → `dbt docs generate` → Pages.
 
 ## 9. Local development
 
@@ -179,8 +190,9 @@ leave the placeholder `[X]`.
 
 ## 11. Roadmap
 
-- [ ] Week 1 — Repo skeleton, bundle with dev/prod, Terraform schemas/volume,
-      ingestion job (download + Auto Loader) running hourly on dev.
+- [x] Week 1 — Repo skeleton, bundle with dev/prod, Terraform schemas/volume,
+      ingestion job (download + Auto Loader) running on dev (manual trigger;
+      schedule kept paused for quota), tag-based prod deploy workflow.
 - [ ] Week 2 — dbt staging, intermediate, marts, `dim_repo` snapshot.
 - [ ] Week 3 — Unit/data/integration tests, contracts, CI and CD workflows.
 - [ ] Week 4 — Benchmarks, AI/BI dashboard, dbt docs on Pages, README final.
