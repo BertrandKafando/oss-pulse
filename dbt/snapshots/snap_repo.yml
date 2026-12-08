@@ -1,0 +1,11 @@
+snapshots:
+  - name: snap_repo
+    description: >
+      SCD2 history of repository attributes (name, organization), check strategy.
+      A rename or a transfer to another org opens a new version.
+    relation: ref('int_repos_latest')
+    config:
+      unique_key: repo_id
+      strategy: check
+      check_cols: [repo_name, org_id, org_login]
+      hard_deletes: ignore
